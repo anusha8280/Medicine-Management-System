@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<!-- SIDEBAR FRAGMENT - CONNECTS ALL PAGES -->
+<div th:fragment="sidebar" class="sidebar col-md-3 col-lg-2 d-md-block bg-dark text-white"
+     style="min-height: 100vh; position: fixed; width: 250px;">
+
+    <div class="position-sticky pt-3">
+        <!-- Logo with Dashboard Connection -->
+        <div class="text-center p-3">
+            <a th:href="@{/dashboard}" class="text-decoration-none text-white">
+                <h4><i class="fas fa-pills me-2"></i>MedSystem</h4>
+                <small>Management System</small>
+            </a>
+        </div>
+        <hr class="text-light">
+
+        <!-- NAVIGATION MENU - HTML TO HTML CONNECTIONS -->
+        <ul class="nav flex-column">
+            <!-- CONNECTION to dashboard.html -->
+            <li class="nav-item">
+                <a class="nav-link text-light" th:href="@{/dashboard}">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </a>
+            </li>
+
+            <!-- CONNECTION to medicines/list.html -->
+            <li class="nav-item">
+                <a class="nav-link text-light" th:href="@{/medicines}">
+                    <i class="fas fa-pills me-2"></i>Medicines
+                </a>
+            </li>
+
+            <!-- CONNECTION to medicines/low-stock.html -->
+            <li class="nav-item">
+                <a class="nav-link text-light" th:href="@{/medicines/low-stock}">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Low Stock
+                    <span th:if="${lowStockMedicines != null and lowStockMedicines > 0}"
+                          class="badge bg-danger ms-2" th:text="${lowStockMedicines}"></span>
+                </a>
+            </li>
+
+            <!-- CONNECTION to medicines/add.html -->
+            <li class="nav-item">
+                <a class="nav-link text-light" th:href="@{/medicines/add}">
+                    <i class="fas fa-plus me-2"></i>Add Medicine
+                </a>
+            </li>
+
+            <!-- Future Connections -->
+            <li class="nav-item">
+                <a class="nav-link text-light" href="#">
+                    <i class="fas fa-shopping-cart me-2"></i>Orders
+                </a>
+            </li>
+
+            <!-- Logout Connection -->
+            <li class="nav-item">
+                <form th:action="@{/logout}" method="post" class="d-inline">
+                    <button type="submit" class="nav-link text-light btn btn-link text-decoration-none p-0">
+                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

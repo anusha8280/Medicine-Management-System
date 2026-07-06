@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Medicine Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --light: #f8fafc;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            height: 100%;
+            transition: all 0.3s ease;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(45deg);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .stat-card.medicines { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .stat-card.orders { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .stat-card.low-stock { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .stat-card.users { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.8;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-section {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="rgba(255,255,255,0.1)"><polygon points="1000,100 1000,0 0,100"/></svg>');
+            background-size: cover;
+        }
+
+        .quick-action-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            height: 100%;
+        }
+
+        .quick-action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .quick-action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .navbar-custom {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-profile {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 15px;
+            padding: 1rem;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .recent-activity {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+
+        .activity-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1rem;
+        }
+
+        .bg-success-light { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .bg-warning-light { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .bg-info-light { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .bg-danger-light { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+    </style>
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-custom fixed-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/dashboard">
+            <i class="fas fa-pills me-2"></i>MediCare System
+        </a>
+        <div class="navbar-nav ms-auto d-flex align-items-center">
+            <div class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="profileDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-2" style="width:34px;height:34px;font-size:14px;">
+                        <span th:text="${currentUserFullName != null ? #strings.substring(currentUserFullName,0,1) : (currentUsername != null ? #strings.substring(currentUsername,0,1) : 'U')}">U</span>
+                    </div>
+                    <span th:text="${currentUserFullName ?: currentUsername}">User</span>
+                    <span class="badge bg-light text-dark ms-2" th:text="${currentUserRole}">ADMIN</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                    <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" class="m-0 p-0">
+                            <button type="submit" class="dropdown-item">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container" style="padding-top: 100px;">
+    <!-- Welcome Section -->
+    <div class="welcome-section animate__animated animate__fadeInUp">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-5 fw-bold mb-3">
+                    <i class="fas fa-heartbeat me-3 floating"></i>
+                    <span th:text="${welcomeMessage ?: 'Welcome to Medicine Management System'}">
+                            Welcome to Medicine Management System
+                        </span>
+                </h1>
+                <p class="lead mb-0">Manage your pharmacy inventory with ease and efficiency</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="p-3 glass-card d-inline-block">
+                    <small class="text-muted">Current Time</small>
+                    <div id="currentTime" class="fw-bold"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card medicines animate__animated animate__fadeInLeft">
+                <div class="position-relative">
+                    <i class="fas fa-pills stat-icon floating"></i>
+                    <h2 class="display-4 fw-bold mb-0" th:text="${totalMedicines ?: '0'}">0</h2>
+                    <p class="mb-0 opacity-75">Total Medicines</p>
+                    <small class="opacity-75">In inventory</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card orders animate__animated animate__fadeInLeft animate__delay-1s">
+                <div class="position-relative">
+                    <i class="fas fa-shopping-cart stat-icon floating"></i>
+                    <h2 class="display-4 fw-bold mb-0" th:text="${totalOrders ?: '0'}">0</h2>
+                    <p class="mb-0 opacity-75">Total Orders</p>
+                    <small class="opacity-75">Processed today</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card low-stock animate__animated animate__fadeInRight animate__delay-1s">
+                <div class="position-relative">
+                    <i class="fas fa-exclamation-triangle stat-icon pulse"></i>
+                    <h2 class="display-4 fw-bold mb-0" th:text="${lowStockMedicines ?: '0'}">0</h2>
+                    <p class="mb-0 opacity-75">Low Stock</p>
+                    <small class="opacity-75">Need attention</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card users animate__animated animate__fadeInRight">
+                <div class="position-relative">
+                    <i class="fas fa-users stat-icon floating"></i>
+                    <h2 class="display-4 fw-bold mb-0" th:text="${totalUsers ?: '0'}">0</h2>
+                    <p class="mb-0 opacity-75">System Users</p>
+                    <small class="opacity-75">Active accounts</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Quick Actions -->
+        <div class="col-lg-8 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h4 class="fw-bold mb-4">
+                    <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                </h4>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="quick-action-card animate__animated animate__zoomIn">
+                            <i class="fas fa-pills quick-action-icon"></i>
+                            <h5>Browse Medicines</h5>
+                            <p class="text-muted small">View all medicines in inventory</p>
+                            <a href="/medicines" class="btn btn-primary w-100">
+                                <i class="fas fa-list me-2"></i>View All
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="quick-action-card animate__animated animate__zoomIn animate__delay-1s">
+                            <i class="fas fa-plus-circle quick-action-icon"></i>
+                            <h5>Add Medicine</h5>
+                            <p class="text-muted small">Add new medicine to inventory</p>
+                            <a href="/medicines/add" class="btn btn-success w-100">
+                                <i class="fas fa-plus me-2"></i>Add New
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="quick-action-card animate__animated animate__zoomIn animate__delay-2s">
+                            <i class="fas fa-exclamation-triangle quick-action-icon"></i>
+                            <h5>Low Stock Alert</h5>
+                            <p class="text-muted small">Check medicines running low</p>
+                            <a href="/medicines/low-stock" class="btn btn-warning w-100">
+                                <i class="fas fa-chart-line me-2"></i>Check Stock
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="quick-action-card animate__animated animate__zoomIn animate__delay-3s">
+                            <i class="fas fa-chart-bar quick-action-icon"></i>
+                            <h5>Reports</h5>
+                            <p class="text-muted small">View sales and inventory reports</p>
+                            <a href="#" class="btn btn-info w-100">
+                                <i class="fas fa-chart-pie me-2"></i>View Reports
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-4 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h4 class="fw-bold mb-4">
+                    <i class="fas fa-history me-2 text-info"></i>Recent Activity
+                </h4>
+                <div class="recent-activity">
+                    <div class="activity-item">
+                        <div class="activity-icon bg-success-light">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div>
+                            <strong>New medicine added</strong>
+                            <div class="text-muted small">Paracetamol 500mg</div>
+                            <small class="text-muted">2 minutes ago</small>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon bg-warning-light">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div>
+                            <strong>Low stock alert</strong>
+                            <div class="text-muted small">Vitamin C tablets</div>
+                            <small class="text-muted">1 hour ago</small>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon bg-info-light">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div>
+                            <strong>New order received</strong>
+                            <div class="text-muted small">Order #12345</div>
+                            <small class="text-muted">3 hours ago</small>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon bg-danger-light">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                        <div>
+                            <strong>Medicine expired</strong>
+                            <div class="text-muted small">Amoxicillin 250mg</div>
+                            <small class="text-muted">5 hours ago</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <h4 class="fw-bold mb-4">
+                    <i class="fas fa-heartbeat me-2 text-danger"></i>System Status
+                </h4>
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 rounded bg-light">
+                            <i class="fas fa-database fa-2x text-primary mb-2"></i>
+                            <h6 class="mb-1">Database</h6>
+                            <span class="badge bg-success">Online</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 rounded bg-light">
+                            <i class="fas fa-server fa-2x text-info mb-2"></i>
+                            <h6 class="mb-1">Server</h6>
+                            <span class="badge bg-success">Stable</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 rounded bg-light">
+                            <i class="fas fa-shield-alt fa-2x text-warning mb-2"></i>
+                            <h6 class="mb-1">Security</h6>
+                            <span class="badge bg-success">Active</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="p-3 rounded bg-light">
+                            <i class="fas fa-sync fa-2x text-success mb-2"></i>
+                            <h6 class="mb-1">Last Sync</h6>
+                            <small class="text-muted" id="lastSync">Just now</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="text-center py-4 mt-5 text-muted">
+    <div class="container">
+        <p class="mb-0">
+            <i class="fas fa-pills me-2"></i>MediCare System &copy; 2024
+            | Designed with <i class="fas fa-heart text-danger"></i> for better healthcare
+        </p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Update current time
+    function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+        const dateString = now.toLocaleDateString('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+        document.getElementById('currentTime').innerHTML =
+            `<div>${timeString}</div><small>${dateString}</small>`;
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // Add some interactive effects
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Animate elements on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all animated elements
+        document.querySelectorAll('.animate__animated').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.6s ease';
+            observer.observe(el);
+        });
+    });
+
+    // Simulate live data updates
+    setInterval(() => {
+        const badges = document.querySelectorAll('.badge');
+        badges.forEach(badge => {
+            if (badge.textContent === 'Online') {
+                badge.classList.toggle('bg-success');
+                badge.classList.toggle('bg-primary');
+            }
+        });
+    }, 5000);
+</script>
+</body>
+</html>
